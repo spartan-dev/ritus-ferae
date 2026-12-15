@@ -4,6 +4,10 @@ import { musicEvent } from "../lib/event-schema.ts";
 import type { Show } from "../lib/shows.ts";
 
 const show: Show = {
+  key: "abcdefgh",
+  name: "Test event",
+  admission: "free",
+  details: { price: 0, currency: "MXN" },
   venue: "Test venue",
   city: "Ciudad de México",
   country: "México",
@@ -20,18 +24,22 @@ test("links a free event to the same band and flyer in both languages", () => {
   // When
   const events = pages.map((page) => musicEvent(show, page));
   // Then
-  assert.deepEqual(events[0], events[1]);
+  assert.deepEqual(
+    events.map((event) => event.offers?.url),
+    pages,
+  );
+  assert.deepEqual(events[0].performer, events[1].performer);
   assert.equal(events[0].performer["@id"], "https://example.org/#band");
   assert.equal(events[0].image, "https://example.org/api/shows/test/flyer");
   assert.equal(events[0].isAccessibleForFree, true);
-  assert.equal(events[0].offers, undefined);
+  assert.equal(events[0].offers?.price, 0);
 });
 
 test("excludes missing flyers and preserves ticket links", () => {
   // Given
   const tickets = "https://example.org/tickets";
   // When
-  const event = musicEvent({ ...show, tickets, flyer: null }, "https://example.org/");
+  const event = musicEvent({ ...show, admission: "paid", details: {}, tickets, flyer: null }, "https://example.org/");
   // Then
   assert.equal(event.offers?.url, tickets);
   assert.equal(event.image, undefined);

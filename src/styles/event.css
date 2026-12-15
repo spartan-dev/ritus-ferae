@@ -1,0 +1,98 @@
+@import "@fontsource/pirata-one";
+@import "@fontsource-variable/cinzel/wght.css";
+@import "@fontsource-variable/eb-garamond/wght.css";
+html {
+  background: radial-gradient(ellipse at top, #17251c, #000 85%);
+  min-height: 100%;
+  color: #e6e6e6;
+}
+body {
+  width: min(90%, 70rem);
+  margin: 0 auto 5rem;
+  font:
+    1.3rem/1.45 "EB Garamond Variable",
+    serif;
+  overflow-wrap: anywhere;
+}
+nav,
+section {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1.3rem 0;
+  border-bottom: 1px solid #5f7348;
+}
+nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  margin-bottom: clamp(2rem, 6vw, 5rem);
+}
+nav img {
+  width: min(26vw, 11rem);
+}
+nav a:last-child {
+  justify-self: end;
+}
+a,
+time,
+b {
+  font:
+    600 0.87rem/1.6 "Cinzel Variable",
+    serif;
+  letter-spacing: 0.055em;
+  color: #a9b98a;
+}
+a {
+  text-underline-offset: 0.35em;
+}
+a:hover {
+  color: #e6e6e6;
+}
+h1 {
+  font:
+    400 clamp(2.8rem, 5vw, 5rem)/1 "Pirata One",
+    serif;
+  margin: 1rem 0;
+}
+main {
+  display: flex;
+  align-items: start;
+  justify-content: center;
+  gap: 7%;
+}
+article {
+  max-width: 38rem;
+  flex: 1;
+}
+section {
+  border-top: 1px solid #5f7348;
+}
+b {
+  padding: 0.6rem 1rem;
+  color: #0f1712;
+  background: #a9b98a;
+}
+.poster {
+  width: 41%;
+  order: -1;
+}
+.poster img {
+  display: block;
+  width: 100%;
+  outline: 1px solid #5f7348;
+  outline-offset: 5px;
+}
+@media (max-width: 48rem) {
+  main {
+    display: block;
+  }
+  .poster {
+    display: block;
+    width: 95%;
+    margin: 3rem auto;
+  }
+  nav a {
+    font-size: 0.72rem;
+  }
+}

@@ -1,6 +1,9 @@
+import { eventPage, sitemap } from "../../lib/event-page.ts";
 import { idPattern, upcomingCards } from "../../lib/shows.ts";
 
-export const config = { path: ["/api/shows", "/api/shows/:id/flyer"] };
+export const config = {
+  path: ["/api/shows", "/api/shows/:id/flyer", "/conciertos/:key", "/en/shows/:key", "/sitemap-events.xml"],
+};
 const cache = {
   "Cache-Control": "public, max-age=0, must-revalidate",
   "Netlify-CDN-Cache-Control": "public, s-maxage=300",
@@ -40,17 +43,34 @@ async function image(path: string, headers: HeadersInit): Promise<Response> {
 export async function handleShows(request: Request, env: Record<string, string | undefined>): Promise<Response> {
   if (request.method !== "GET") return new Response(null, { status: 405, headers: { Allow: "GET" } });
   const path = new URL(request.url).pathname;
-  if (path !== "/api/shows" && !/^\/api\/shows\/[a-f0-9]{24}\/flyer$/.test(path))
+  const detail = /^\/(conciertos|en\/shows)\/([a-zA-Z0-9]{8}|[a-f0-9]{24})\/?$/.exec(path);
+  if (
+    !detail &&
+    path !== "/sitemap-events.xml" &&
+    path !== "/api/shows" &&
+    !/^\/api\/shows\/[a-f0-9]{24}\/flyer$/.test(path)
+  )
     return problem(404, "not_found", "Unknown show route.");
   try {
     const { list, headers } = settings(env);
     const result = await trello(
-      `/1/lists/${list}/cards?filter=open&fields=desc,start,due,dueComplete,closed,idAttachmentCover&attachments=cover&attachment_fields=url,isUpload,bytes`,
+      `/1/lists/${list}/cards?filter=open&fields=shortLink,desc,start,due,dueComplete,closed,idAttachmentCover&attachments=cover&attachment_fields=url,isUpload,bytes`,
       headers,
     );
     if (!result.ok) throw new Error(`Trello returned HTTP ${result.status}. Check list access.`);
     const cards = upcomingCards(await result.json(), Date.now());
     if (path === "/api/shows") return Response.json({ data: cards.map((card) => card.show) }, { headers: cache });
+    if (path === "/sitemap-events.xml")
+      return new Response(sitemap(cards.map((c) => c.show)), {
+        headers: { ...cache, "Content-Type": "application/xml; charset=utf-8" },
+      });
+    if (detail) {
+      const show = cards.find((c) => c.show.key === detail[2])?.show;
+      return new Response(eventPage(show, detail[1] === "conciertos"), {
+        status: show ? 200 : 404,
+        headers: { ...cache, "Content-Type": "text/html; charset=utf-8" },
+      });
+    }
     const card = cards.find((card) => card.show.flyer === path);
     if (!card?.download) return problem(404, "not_found", "No flyer for this show.");
     return await image(card.download, headers);

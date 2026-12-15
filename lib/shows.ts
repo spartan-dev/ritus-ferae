@@ -1,4 +1,18 @@
 export type Show = {
+  key: string;
+  name: string;
+  admission: "free" | "paid" | "pending" | "sold";
+  details: {
+    street?: string;
+    region?: string;
+    postal?: string;
+    description?: string;
+    organizer?: string;
+    website?: string;
+    maps?: string;
+    price?: number;
+    currency?: string;
+  };
   venue: string;
   city: string;
   country: string;
@@ -32,6 +46,10 @@ function cover(card: Record<string, unknown>): string | null {
   return path;
 }
 
+function external(value?: string): string | undefined {
+  return value && /^https?:\/\//i.test(value) && URL.canParse(value) ? value : undefined;
+}
+
 function parseCard(card: unknown, now: number): Card | null {
   if (
     !isObject(card) ||
@@ -56,14 +74,33 @@ function parseCard(card: unknown, now: number): Card | null {
     city = fields.get("ciudad"),
     country = fields.get("país") || fields.get("pais");
   if (!venue || !city || !country) return null;
-  const admission = fields.get("boletos");
-  const soldOut = admission?.toLowerCase() === "agotado";
-  const tickets = soldOut ? null : admission || null;
-  if (tickets && (!URL.canParse(tickets) || !/^https?:\/\//i.test(tickets))) return null;
+  const entry = fields.get("entrada")?.toLowerCase();
+  const sales = fields.get("boletos");
+  const soldOut = entry === "agotado" || sales?.toLowerCase() === "agotado";
+  const tickets = soldOut ? null : (external(sales) ?? null);
+  if (sales && !soldOut && !tickets) return null;
+  const amount = fields.get("precio") ?? "";
+  const currency = fields.get("moneda")?.toUpperCase() ?? "";
+  const free = entry === "gratis";
+  const paid = entry === "pago" || (!entry && tickets);
   const download = cover(card);
   return {
     download,
     show: {
+      key: typeof card.shortLink === "string" && /^[a-zA-Z0-9]{8}$/.test(card.shortLink) ? card.shortLink : card.id,
+      name: fields.get("evento") || `Ritus Ferae — ${venue}`,
+      admission: soldOut ? "sold" : free ? "free" : paid ? "paid" : "pending",
+      details: {
+        street: [fields.get("dirección"), fields.get("colonia")].filter(Boolean).join(", ") || undefined,
+        region: fields.get("estado") || undefined,
+        postal: fields.get("código postal") || undefined,
+        description: fields.get("descripción") || undefined,
+        organizer: fields.get("organizador") || undefined,
+        website: external(fields.get("web organizador")),
+        maps: external(fields.get("google maps")),
+        price: free ? 0 : /^\d{1,9}(?:\.\d{1,2})?$/.test(amount) && Number(amount) > 0 ? Number(amount) : undefined,
+        currency: /^[A-Z]{3}$/.test(currency) ? currency : undefined,
+      },
       venue,
       city,
       country,

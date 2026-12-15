@@ -11,13 +11,17 @@ const card = {
   due: "2027-01-17T06:00:00Z",
 };
 
-test("keeps a free show until it ends and ignores private fields", () => {
+test("keeps a show with unconfirmed admission until it ends and ignores private fields", () => {
   // Given
   const cards = [card];
   // When
   const [result] = upcomingCards(cards, now);
   // Then
-  assert.deepEqual(result.show, {
+  assert.deepEqual(JSON.parse(JSON.stringify(result.show)), {
+    key: card.id,
+    name: "Ritus Ferae — Foro",
+    admission: "pending",
+    details: {},
     venue: "Foro",
     city: "Ciudad de México",
     country: "México",
@@ -109,4 +113,38 @@ test("distinguishes a sold-out show from free admission", () => {
   // Then
   assert.equal(result.show.soldOut, true);
   assert.equal(result.show.tickets, null);
+});
+
+test("renders one accessible event with safe structured data in both languages", async (context): Promise<void> => {
+  // Given
+  const item = {
+    ...card,
+    shortLink: "abcd1234",
+    desc:
+      card.desc +
+      "\nEvento: Test </script>\nDescripción: Live\nOrganizador: Venue\nEntrada: Gratis\nMoneda: MXN\nCódigo postal: 06010\nGoogle Maps: javascript:alert(1)",
+  };
+  context.mock.method(Date, "now", () => now);
+  context.mock.method(globalThis, "fetch", async (): Promise<Response> => Response.json([item]));
+  const get = (path: string) =>
+    handleShows(new Request("https://example.org/" + path), { TRELLO_API_KEY: "test", TRELLO_TOKEN: "test" });
+  // When
+  const pages = await Promise.all(
+    ["conciertos/abcd1234", "en/shows/abcd1234", "sitemap-events.xml", "conciertos/zzzzzzzz"].map(get),
+  );
+  // Then
+  for (const page of pages.slice(0, 2)) {
+    const html = await page.text();
+    assert.equal(page.status, 200);
+    assert.match(html, /Test &lt;\/script&gt;/);
+    assert.doesNotMatch(html, /javascript:|private|Test <\/script>/);
+    const data = JSON.parse(html.split('application/ld+json">')[1].split("</script>")[0]);
+    assert.equal(data.location.address.postalCode, "06010");
+    assert.equal(data.organizer.name, "Venue");
+    assert.equal(data.offers.price, 0);
+    assert.equal(data.description, "Live");
+    assert.equal(data.eventStatus, "https://schema.org/EventScheduled");
+  }
+  assert.match(await pages[2].text(), /conciertos\/abcd1234/);
+  assert.equal(pages[3].status, 404);
 });

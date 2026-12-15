@@ -43,14 +43,29 @@ The site shows times in Mexico City time.
 Use one field per line in the description.
 
 ```text
+Evento:
 Lugar:
+Dirección:
+Colonia:
 Ciudad:
+Estado:
+Código postal:
 País:
+Google Maps:
+Descripción:
+Organizador:
+Web organizador:
+Entrada:
 Boletos:
+Precio:
+Moneda:
 ```
 
-Fill the first three fields. Leave Boletos empty for free admission.
-Use an HTTP or HTTPS URL for external tickets. Enter Agotado for sold-out shows.
+Always specify Lugar, Ciudad and País.
+Use Gratis, Pago, Agotado or Por confirmar for Entrada.
+Use an HTTP or HTTPS URL for external tickets in Boletos.
+Use a numeric price and a three-letter currency code.
+Write public descriptions. Both language versions show the original text.
 Select a JPEG, PNG, or WebP attachment as the cover. Keep it under 4 MB.
 The function ignores flyer URLs in descriptions.
 Move cancelled events out of Nuevos.
@@ -65,5 +80,9 @@ Keep local credentials in .env. See .env.example for the keys.
 Restart the Astro server after changing environment variables.
 Use npm run check:trello to verify local board access.
 Run npm test and npm run check before deployment.
-The Astro development server handles GET /api/shows and GET /api/shows/:id/flyer locally.
-Use Netlify for both routes in production. A static file server cannot run the function.
+Astro uses the same handler as Netlify during development.
+The function serves /api/shows, /api/shows/:id/flyer and /sitemap-events.xml.
+Each upcoming event has two pages at /conciertos/:key and /en/shows/:key.
+The key uses the Trello short link identifier.
+Expired events return HTTP 404.
+A static file server cannot run the function.
