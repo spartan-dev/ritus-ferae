@@ -1,7 +1,9 @@
 export const es = {
   meta: {
-    title: "Ritus Ferae",
-    description: "Ritus Ferae — folk medieval oscuro: gaita medieval alemana, davul y surdos.",
+    title: "Ritus Ferae | Folk medieval pagano de Ciudad de México",
+    description:
+      "Conoce a Ritus Ferae, banda mexicana de folk medieval pagano. Consulta próximos conciertos, mira videos y contacta a la banda para contrataciones.",
+    imageAlt: "Los cuatro integrantes de Ritus Ferae con pintura facial y vestuario negro.",
   },
   nav: {
     label: "Navegación principal",

@@ -2,8 +2,10 @@ import type { UIStrings } from "./es";
 
 export const en: UIStrings = {
   meta: {
-    title: "Ritus Ferae",
-    description: "Ritus Ferae — dark medieval folk: German medieval bagpipe, davul and surdos.",
+    title: "Ritus Ferae | Medieval Pagan Folk from Mexico City",
+    description:
+      "Discover Ritus Ferae, a medieval pagan folk band from Mexico City. Find upcoming shows, watch videos and contact the band for bookings.",
+    imageAlt: "The four members of Ritus Ferae in black stage costumes and face paint.",
   },
   nav: {
     label: "Main navigation",

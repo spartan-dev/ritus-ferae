@@ -46,6 +46,7 @@ const t = useTranslations(Astro.currentLocale).shows;
 <script>
   import { localeTags, resolveLocale, siteTimeZone, useTranslations } from "../../i18n";
   import type { Show } from "../../../lib/shows";
+  import { musicEvent } from "../../../lib/event-schema";
   const locale = resolveLocale(document.documentElement.lang);
   const t = useTranslations(locale).shows;
   const format = (options: Intl.DateTimeFormatOptions) =>
@@ -55,6 +56,9 @@ const t = useTranslations(Astro.currentLocale).shows;
   const hours = format({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   const root = document.querySelector<HTMLElement>("#shows")!;
   const list = root.querySelector("ul")!;
+  const site = document.querySelector<HTMLLinkElement>("link[rel=canonical]")!.href;
+  const events = document.createElement("script");
+  events.type = "application/ld+json";
   const status = root.querySelector('[role="status"]')!;
   const retry = root.querySelector<HTMLButtonElement>(".retry")!;
   const template = root.querySelector("template")!;
@@ -102,6 +106,12 @@ const t = useTranslations(Astro.currentLocale).shows;
       const { data }: { data: Show[] } = await response.json();
       const shows = data.filter((show) => Date.parse(show.end) > Date.now());
       list.replaceChildren(...shows.map(row));
+      events.textContent = JSON.stringify({
+        "@context": "https://schema.org",
+        "@graph": shows.map((show) => musicEvent(show, site)),
+      });
+      if (shows.length) document.head.append(events);
+      else events.remove();
       list.hidden = !shows.length;
       status.textContent = shows.length ? t.timezone : t.empty;
     } catch (cause) {

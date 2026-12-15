@@ -31,7 +31,7 @@ The site is served at http://localhost:4321 — Spanish at `/`, English at `/en/
 Edit JSON entries in `src/content/{gallery,merch,videos}/` — schemas live in `src/content.config.ts`.
 Social links are in `src/data/socials.ts`; UI strings in `src/i18n/{es,en}.ts`.
 
-When you add a custom domain, update the site URL in `astro.config.mjs` (`site`).
+Use `https://ritusferae.com` for public links. Keep `astro.config.mjs` and `public/_redirects` aligned with the Netlify primary domain.
 
 See `CLAUDE.md` for project conventions.
 

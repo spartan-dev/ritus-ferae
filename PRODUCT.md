@@ -34,6 +34,7 @@ Ritus Ferae is a dark medieval / pagan folk band from Mexico City. The lineup is
 - Bookers usually evaluate in one sitting: bio, then photos and videos, then contact.
 - Editors manage shows in Trello. Astro content collections include `gallery`, `merch`, `videos` in `src/content/`, plus socials in `src/data/socials.ts`.
 - The site has two languages: Spanish is the default at `/`, English is at `/en/`.
+- The primary domain is `ritusferae.com`. Use this domain for public links in both languages.
 
 ## Capabilities and Constraints
 
@@ -59,7 +60,6 @@ Technical constraints:
 Open decisions:
 
 - Which external merch shop the buy links go to.
-- Select a custom domain to replace the Netlify domain.
 - Whether the "sound" part of the 5-second identity uses actual audio, and if so how it starts. Browsers block autoplay with sound, so a user gesture would be needed.
 
 ## Brand Commitments

@@ -18,7 +18,7 @@ export function useTranslations(locale: string | undefined): UIStrings {
 
 /** BCP 47 tags used for Intl formatting and Open Graph locale. */
 export const localeTags: Record<Locale, { intl: string; og: string }> = {
-  es: { intl: "es-ES", og: "es_ES" },
+  es: { intl: "es-MX", og: "es_MX" },
   en: { intl: "en-GB", og: "en_GB" },
 };
 

@@ -1,22 +1,39 @@
 ---
 import "../styles/global.css";
+import { getImage } from "astro:assets";
+import band from "../assets/brand/band.jpg";
+import { socials } from "../data/socials";
 import { getAbsoluteLocaleUrl } from "astro:i18n";
 import { localeTags, locales, resolveLocale, useTranslations } from "../i18n";
-
-interface Props {
-  title?: string;
-  description?: string;
-  /** Absolute or root-relative URL of the social share image. */
-  image?: string;
-}
 
 const locale = resolveLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 
-const { title = t.meta.title, description = t.meta.description, image } = Astro.props;
+const { title, description, imageAlt } = t.meta;
+const image = await getImage({
+  src: band,
+  width: 1200,
+  height: 630,
+  fit: "cover",
+  position: "top",
+  format: "jpg",
+  quality: 84,
+});
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const imageUrl = image ? new URL(image, Astro.site).href : undefined;
+const imageUrl = new URL(image.src, Astro.site).href;
+const group = {
+  "@context": "https://schema.org",
+  "@type": "MusicGroup",
+  "@id": new URL("/#band", Astro.site).href,
+  name: "Ritus Ferae",
+  url: new URL("/", Astro.site).href,
+  description: t.about.lead,
+  image: imageUrl,
+  logo: new URL("/brand/logo.png", Astro.site).href,
+  genre: ["Medieval folk", "Pagan folk", "Neofolk"],
+  sameAs: socials.map(({ url }) => url),
+};
 const alternates = locales.map((l) => ({ locale: l, href: getAbsoluteLocaleUrl(l) }));
 ---
 
@@ -25,8 +42,11 @@ const alternates = locales.map((l) => ({ locale: l, href: getAbsoluteLocaleUrl(l
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.ico" sizes="64x64" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0f1712" />
+    <script type="application/ld+json" set:html={JSON.stringify(group).replaceAll("<", "\\u003c")} />
     <meta name="generator" content={Astro.generator} />
 
     <title>{title}</title>
@@ -49,13 +69,18 @@ const alternates = locales.map((l) => ({ locale: l, href: getAbsoluteLocaleUrl(l
       .map((l) => (
         <meta property="og:locale:alternate" content={localeTags[l].og} />
       ))}
-    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
 
     <!-- Twitter -->
-    <meta name="twitter:card" content={imageUrl ? "summary_large_image" : "summary"} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    {imageUrl && <meta name="twitter:image" content={imageUrl} />}
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
   </head>
   <body>
     <slot />
