@@ -26,17 +26,20 @@ const gallery = defineCollection({
     }),
 });
 
+const localizedText = z.object({ es: z.string().min(1), en: z.string().min(1) });
+
 const merch = defineCollection({
   loader: glob({ pattern: "**/*.json", base: "./src/content/merch" }),
   schema: ({ image }) =>
     z.object({
-      name: z.string().min(1),
+      name: localizedText,
+      sizes: z.array(z.string().min(1)).optional(),
       price: z.number().nonnegative(),
       currency: z.string().length(3, "use an ISO 4217 code, e.g. EUR"),
       image: image(),
       // Alt text is mandatory for every image.
-      alt: z.string().min(1, "alt text is required"),
-      buyUrl: z.url(),
+      alt: localizedText,
+      buyUrl: z.url({ protocol: /^https?:$/ }).optional(),
       available: z.boolean(),
     }),
 });

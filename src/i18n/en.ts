@@ -25,9 +25,10 @@ export const en: UIStrings = {
     videos: "Watch videos",
   },
   about: {
+    download: "Download press kit",
     title: "About",
-    lead: "We are Ritus Ferae, a dark medieval folk band from Mexico City.",
-    body: "The davul and surdos set the pulse. Above the deep beat of the drums, the German medieval bagpipe rises. Sometimes it holds a single note. Sometimes it races with the percussion.",
+    lead: "We’re a Mexican medieval pagan folk band. We play our own compositions on authentic instruments of the period.",
+    body: "Our name, Ritus Ferae, draws on Latin and can be read as “the rites of the beast” or “rituals of fierce nature.” It speaks to who we are. Our music moves between pagan folk, neofolk, medieval fantasy and the raw energy of tribal music.",
   },
   shows: {
     title: "Shows",
@@ -44,8 +45,6 @@ export const en: UIStrings = {
   },
   videos: {
     play: "Play",
-    preview: "Sample covers · Playback unavailable",
-    covers: ["The band", "Percussion"],
     title: "Videos",
     empty: "No videos yet.",
   },
@@ -59,8 +58,9 @@ export const en: UIStrings = {
     empty: "No photos yet.",
   },
   merch: {
-    preview: "Sample designs · Not for sale",
-    samples: { shirt: "Ritus Ferae T-shirt", skull: "Skull T-shirt" },
+    sizes: "Sizes",
+    inquiry: "Ask on WhatsApp",
+    message: "Hi, I’m interested in the",
     title: "Merch",
     buy: "Buy",
     unavailable: "Unavailable",
@@ -68,6 +68,7 @@ export const en: UIStrings = {
   },
   contact: {
     title: "Contact",
+    whatsapp: "Message us on WhatsApp",
     lead: "Booking and press",
     body: "To book the band, include the date, city and venue in your message.",
     person: "Name",
@@ -82,7 +83,6 @@ export const en: UIStrings = {
   },
   footer: {
     top: "Back to top",
-    preview: "Links coming soon",
     socials: "Social media",
     rights: "All rights reserved.",
   },

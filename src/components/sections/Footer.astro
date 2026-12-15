@@ -5,8 +5,6 @@ import { useTranslations } from "../../i18n";
 
 const t = useTranslations(Astro.currentLocale).footer;
 const year = new Date().getFullYear();
-const profiles = socials.filter(({ url }) => !url.includes("placeholder"));
-const preview = import.meta.env.DEV && !profiles.length;
 ---
 
 <footer id="footer" class="bg-surface px-gutter py-12 text-center">
@@ -14,25 +12,16 @@ const preview = import.meta.env.DEV && !profiles.length;
     <a href="#hero" aria-label={t.top} class="mark">
       <img src={skull.src} alt="" width="88" height="80" />
     </a>
-    {(preview || profiles.length > 0) && (
-      <>
-        <h2 class="sr-only">{t.socials}</h2>
-        <ul class="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-2">
-          {(preview ? socials : profiles).map(({ url, label }) => (
-            <li>
-              {preview ? (
-                <span>{label}</span>
-              ) : (
-                <a href={url} target="_blank" rel="noopener noreferrer">
-                  {label}
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
-        {preview && <p class="text-fg-muted">{t.preview}</p>}
-      </>
-    )}
+    <h2 class="sr-only">{t.socials}</h2>
+    <ul class="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-2">
+      {socials.map(({ url, label }) => (
+        <li>
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
     <div class="mt-8 flex flex-wrap items-center justify-center gap-x-6 border-t border-border pt-5 text-fg-muted sm:justify-between">
       <p>
         &copy; {year} Ritus Ferae. {t.rights}
@@ -42,8 +31,7 @@ const preview = import.meta.env.DEV && !profiles.length;
   </div>
 </footer>
 <style>
-  a,
-  span {
+  a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;

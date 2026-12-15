@@ -1,0 +1,12 @@
+{
+  "name": { "es": "Playera Cráneo", "en": "Skull T-shirt" },
+  "price": 200,
+  "currency": "MXN",
+  "sizes": ["M", "L", "XL"],
+  "image": "../../assets/merch/skull.jpeg",
+  "alt": {
+    "es": "Playera negra con el logotipo de Ritus Ferae y un cráneo con astas.",
+    "en": "Black T-shirt with the Ritus Ferae logo and an antlered skull."
+  },
+  "available": true
+}

@@ -1,16 +1,11 @@
-export type SocialPlatform = "instagram" | "youtube" | "spotify" | "facebook" | "appleMusic";
+export const socials = [
+  { label: "Instagram", url: "https://www.instagram.com/ritusferae/" },
+  { label: "Facebook", url: "https://www.facebook.com/profile.php?id=61592462821583" },
+  { label: "YouTube", url: "https://www.youtube.com/@RitusFerae" },
+  { label: "Spotify", url: "https://open.spotify.com/artist/2F1XmcapeCuNmtWwEvelCL" },
+  { label: "Apple Music", url: "https://music.apple.com/us/artist/ritus-ferae/6795681969" },
+  { label: "TIDAL", url: "https://tidal.com/artist/83539399/u" },
+  { label: "YouTube Music", url: "https://music.youtube.com/channel/UC7yqysYEw4NyE4iZzestWkQ" },
+] as const;
 
-export interface Social {
-  platform: SocialPlatform;
-  label: string;
-  url: string;
-}
-
-// TODO: replace placeholder URLs with the band's real profiles.
-export const socials: readonly Social[] = [
-  { platform: "instagram", label: "Instagram", url: "https://instagram.com/placeholder" },
-  { platform: "youtube", label: "YouTube", url: "https://youtube.com/@placeholder" },
-  { platform: "spotify", label: "Spotify", url: "https://open.spotify.com/artist/placeholder" },
-  { platform: "facebook", label: "Facebook", url: "https://facebook.com/placeholder" },
-  { platform: "appleMusic", label: "Apple Music", url: "https://music.apple.com/placeholder" },
-];
+export const whatsappUrl = "https://wa.me/525529510230";

@@ -1,0 +1,12 @@
+{
+  "name": { "es": "Playera Banda", "en": "Band T-shirt" },
+  "price": 300,
+  "currency": "MXN",
+  "sizes": ["M", "L", "XL"],
+  "image": "../../assets/merch/band.jpeg",
+  "alt": {
+    "es": "Playera negra con una ilustración de los cuatro integrantes de Ritus Ferae y sus tambores.",
+    "en": "Black T-shirt with an illustration of the four members of Ritus Ferae and their drums."
+  },
+  "available": true
+}

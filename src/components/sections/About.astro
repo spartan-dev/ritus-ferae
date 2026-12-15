@@ -17,6 +17,27 @@ const t = useTranslations(Astro.currentLocale);
       </h2>
       <p class="mt-stack text-xl text-accent">{t.about.lead}</p>
       <p class="mt-5 text-lg">{t.about.body}</p>
+      <a
+        href="/presskit/ritus-ferae-presskit.pdf"
+        download
+        class="mt-stack inline-flex min-h-11 items-center gap-3 border border-border px-5 py-3 text-accent transition-colors hover:bg-surface-hover"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          aria-hidden="true"
+        >
+          <path d="M12 3v13m-6-6 6 6 6-6M4 17v4h16v-4" />
+        </svg>
+        <span class="flex flex-wrap items-baseline gap-x-3">
+          <span class="font-label text-sm font-semibold tracking-wide">{t.about.download}</span>
+          <span class="text-sm whitespace-nowrap text-fg-muted lining-nums">PDF · 17 MB</span>
+        </span>
+      </a>
     </div>
   </div>
 </section>

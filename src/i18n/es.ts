@@ -23,9 +23,10 @@ export const es = {
     videos: "Ver videos",
   },
   about: {
+    download: "Descargar presskit",
     title: "Sobre nosotros",
-    lead: "Somos Ritus Ferae, una banda de folk medieval oscuro de la Ciudad de México.",
-    body: "El pulso lo marcan el davul y los surdos. Sobre el golpe grave de los tambores se alza la gaita medieval alemana. A veces sostiene una sola nota. Otras, corre al ritmo de la percusión.",
+    lead: "Somos una banda mexicana de folk medieval pagano. Interpretamos composiciones propias con instrumentos auténticos de la época.",
+    body: "Nuestro nombre, Ritus Ferae, se inspira en el latín y puede entenderse como «los ritos de la bestia» o «rituales de la naturaleza feroz». Es una declaración de identidad. Nuestra música se mueve entre el folk pagano, el neofolk, la fantasía medieval y la energía cruda de la música tribal.",
   },
   shows: {
     title: "Conciertos",
@@ -42,8 +43,6 @@ export const es = {
   },
   videos: {
     play: "Reproducir",
-    preview: "Portadas de muestra · Sin reproducción",
-    covers: ["La banda", "Percusión"],
     title: "Videos",
     empty: "No hay videos todavía.",
   },
@@ -57,8 +56,9 @@ export const es = {
     empty: "No hay fotos todavía.",
   },
   merch: {
-    preview: "Diseños de muestra · Sin venta",
-    samples: { shirt: "Playera Ritus Ferae", skull: "Playera Cráneo" },
+    sizes: "Tallas",
+    inquiry: "Preguntar por WhatsApp",
+    message: "Hola, me interesa la",
     title: "Tienda",
     buy: "Comprar",
     unavailable: "No disponible",
@@ -66,6 +66,7 @@ export const es = {
   },
   contact: {
     title: "Contacto",
+    whatsapp: "Escríbenos por WhatsApp",
     lead: "Contrataciones y prensa",
     body: "Para invitarnos a tocar, incluye la fecha, la ciudad y el recinto en tu mensaje.",
     person: "Nombre",
@@ -80,7 +81,6 @@ export const es = {
   },
   footer: {
     top: "Volver al inicio",
-    preview: "Enlaces pendientes",
     socials: "Redes sociales",
     rights: "Todos los derechos reservados.",
   },
