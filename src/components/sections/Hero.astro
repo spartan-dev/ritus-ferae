@@ -1,10 +1,210 @@
 ---
+import { Image } from "astro:assets";
 import { useTranslations } from "../../i18n";
+import band from "../../assets/brand/band.jpg";
+import wordmark from "../../assets/brand/wordmark.png";
 
 const t = useTranslations(Astro.currentLocale);
 ---
 
 <section id="hero" aria-labelledby="hero-title">
-  <h1 id="hero-title">{t.hero.title}</h1>
-  <p>{t.hero.tagline}</p>
+  <div class="portrait">
+    <Image
+      src={band}
+      alt=""
+      widths={[640, 960, 1440, 1920, 2400]}
+      sizes="(max-width: 760px) 110vw, 80vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+  <div class="identity">
+    <h1 id="hero-title">
+      <Image src={wordmark} alt={t.hero.title} loading="eager" />
+    </h1>
+    <p>{t.hero.tagline}</p>
+    <span>{t.hero.city}</span>
+    <div class="actions">
+      <a href="#shows">{t.nav.shows}</a>
+      <a href="#videos">
+        <svg width="13" height="15" viewBox="0 0 13 15" fill="currentColor" aria-hidden="true">
+          <path d="M1 1L12 7.5 1 14Z" />
+        </svg>
+        {t.hero.videos}
+      </a>
+    </div>
+  </div>
+  <a class="down" href="#about" aria-label={t.nav.about}>
+    <svg width="42" height="36" viewBox="0 0 42 36" fill="none" stroke="currentColor" aria-hidden="true">
+      <path d="M2 10L21 22 40 10M11 21L21 28 31 21M21 2L24 7 21 12 18 7Z" />
+    </svg>
+  </a>
 </section>
+<script>
+  const hero = document.querySelector<HTMLElement>("#hero");
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  if (hero) {
+    let frame = 0;
+    let previous = -1;
+    const update = (): void => {
+      frame = 0;
+      const { top, height } = hero.getBoundingClientRect();
+      const progress = Math.max(0, Math.min(1, -top / (height * 0.65)));
+      if (progress === previous) return;
+      previous = progress;
+      hero.style.setProperty("--departure", String(progress * progress * (3 - 2 * progress)));
+    };
+    const schedule = (): void => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const syncMotion = (): void => {
+      if (motion.matches) {
+        window.addEventListener("scroll", schedule, { passive: true });
+        window.addEventListener("resize", schedule);
+        update();
+      } else {
+        window.removeEventListener("scroll", schedule);
+        window.removeEventListener("resize", schedule);
+        cancelAnimationFrame(frame);
+        frame = 0;
+        previous = -1;
+        hero.style.removeProperty("--departure");
+      }
+    };
+    motion.addEventListener("change", syncMotion);
+    syncMotion();
+  }
+</script>
+<style>
+  section {
+    position: relative;
+    isolation: isolate;
+    min-height: 100svh;
+    padding: calc(var(--header) + 3rem) 0 5rem;
+    display: grid;
+    align-items: center;
+    background: #020504;
+    overflow: hidden;
+  }
+  .portrait {
+    position: absolute;
+    z-index: -1;
+    inset: var(--header) -5% 0 24%;
+    mask-image: linear-gradient(to right, transparent, #000 25%);
+  }
+  .portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 15%;
+    mask-image: linear-gradient(#000 60%, transparent);
+  }
+  .identity {
+    width: 44%;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+  h1 {
+    width: min(31vw, 54vh, 32rem);
+  }
+  p {
+    font-size: clamp(1.45rem, 2.15vw, 2.8rem);
+    line-height: 1.2;
+    margin: 1rem 0 0.7rem;
+  }
+  span,
+  .actions {
+    font: 600 0.87rem var(--font-label);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  span {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--color-lichen-300);
+  }
+  span::before,
+  span::after {
+    content: "";
+    height: 1px;
+    width: 3rem;
+    background: var(--color-moss-500);
+  }
+  .actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    transition: background 160ms;
+  }
+  .actions a {
+    border: 1px solid var(--color-moss-500);
+    min-width: clamp(9rem, 12vw, 13rem);
+    min-height: 3.25rem;
+  }
+  .actions a:hover {
+    background: var(--color-pine-800);
+  }
+  .actions a:first-child {
+    background: var(--color-lichen-300);
+    color: black;
+    border-color: transparent;
+  }
+  .actions a:first-child:hover {
+    background: var(--color-moss-400);
+  }
+  .down {
+    position: absolute;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 48px;
+    height: 48px;
+    color: var(--color-lichen-300);
+  }
+  @media (max-width: 760px), (max-aspect-ratio: 5/4) {
+    section {
+      padding: var(--header) 0 4rem;
+      align-content: center;
+    }
+    .portrait {
+      position: relative;
+      inset: auto;
+      width: 110%;
+      margin-left: -5%;
+      height: min(74vw, 45svh);
+      mask-image: none;
+    }
+    .portrait img {
+      object-fit: cover;
+      object-position: center 12%;
+      mask-image: linear-gradient(#000 46%, transparent 98%);
+    }
+    .identity {
+      width: 100%;
+      margin-top: -8svh;
+    }
+    h1 {
+      width: min(63vw, 37svh);
+    }
+    .actions {
+      margin-top: 1.4rem;
+      gap: 0.65rem;
+      font-size: 0.76rem;
+    }
+    .actions a {
+      min-width: min(43vw, 11rem);
+      min-height: 3rem;
+    }
+    .down {
+      bottom: 0.45rem;
+    }
+  }
+</style>

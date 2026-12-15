@@ -9,7 +9,7 @@ const shows = defineCollection({
     city: z.string().min(1),
     venue: z.string().min(1),
     country: z.string().min(1),
-    ticketUrl: z.url().optional(),
+    ticketUrl: z.url({ protocol: /^https?:$/ }).optional(),
     soldOut: z.boolean().default(false),
   }),
 });

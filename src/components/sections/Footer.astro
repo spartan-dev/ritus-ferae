@@ -1,23 +1,74 @@
 ---
+import skull from "../../assets/brand/skull.png";
 import { socials } from "../../data/socials";
 import { useTranslations } from "../../i18n";
 
-const t = useTranslations(Astro.currentLocale);
+const t = useTranslations(Astro.currentLocale).footer;
 const year = new Date().getFullYear();
+const profiles = socials.filter(({ url }) => !url.includes("placeholder"));
+const preview = import.meta.env.DEV && !profiles.length;
 ---
 
-<footer id="footer">
-  <h2>{t.footer.socials}</h2>
-  <ul>
-    {socials.map((s) => (
-      <li>
-        <a href={s.url} target="_blank" rel="noopener noreferrer">
-          {s.label}
-        </a>
-      </li>
-    ))}
-  </ul>
-  <p>
-    &copy; {year} Ritus Ferae. {t.footer.rights}
-  </p>
+<footer id="footer" class="bg-surface px-gutter py-12 text-center">
+  <div class="mx-auto max-w-5xl">
+    <a href="#hero" aria-label={t.top} class="mark">
+      <img src={skull.src} alt="" width="88" height="80" />
+    </a>
+    {(preview || profiles.length > 0) && (
+      <>
+        <h2 class="sr-only">{t.socials}</h2>
+        <ul class="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-2">
+          {(preview ? socials : profiles).map(({ url, label }) => (
+            <li>
+              {preview ? (
+                <span>{label}</span>
+              ) : (
+                <a href={url} target="_blank" rel="noopener noreferrer">
+                  {label}
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+        {preview && <p class="text-fg-muted">{t.preview}</p>}
+      </>
+    )}
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-x-6 border-t border-border pt-5 text-fg-muted sm:justify-between">
+      <p>
+        &copy; {year} Ritus Ferae. {t.rights}
+      </p>
+      <a href="#hero">{t.top} ↑</a>
+    </div>
+  </div>
 </footer>
+<style>
+  a,
+  span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: 600 0.875rem var(--font-label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  a {
+    color: var(--color-lichen-300);
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  .mark {
+    gap: 1.25rem;
+  }
+  .mark::before,
+  .mark::after {
+    content: "";
+    height: 1px;
+    width: min(20vw, 10rem);
+    background: var(--color-moss-500);
+  }
+  img {
+    filter: brightness(1.9);
+  }
+</style>

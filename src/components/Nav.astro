@@ -1,21 +1,244 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { resolveLocale, sectionIds, useTranslations } from "../i18n";
+import skull from "../assets/brand/skull.png";
 
 const locale = resolveLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 const otherLocale = locale === "es" ? "en" : "es";
+const links = sectionIds.filter((id) => id !== "hero" && id !== "contact");
 ---
 
 <nav aria-label={t.nav.label}>
-  <ul>
-    {sectionIds.map((id) => (
+  <a class="home" href="#hero" aria-label={t.nav.hero}>
+    <img src={skull.src} width="56" height="51" alt="" />
+    Ritus Ferae
+  </a>
+  <button popovertarget="menu" aria-label={t.nav.menu}>
+    <svg width="26" height="22" viewBox="0 0 26 22" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <path d="M1 4H25" />
+      <path d="M1 11H25" />
+      <path d="M1 18H25" />
+    </svg>
+  </button>
+  <ul id="menu" popover="auto">
+    {links.map((id) => (
       <li>
         <a href={`#${id}`}>{t.nav[id]}</a>
       </li>
     ))}
   </ul>
-  <a href={getRelativeLocaleUrl(otherLocale)} hreflang={otherLocale} lang={otherLocale}>
-    {t.nav.switchLanguage}
+  <a href="#contact" class="contact">
+    {t.nav.contact}
+  </a>
+  <a
+    class="language"
+    href={getRelativeLocaleUrl(otherLocale)}
+    hreflang={otherLocale}
+    lang={otherLocale}
+    aria-label={t.nav.switchLanguage}
+  >
+    {otherLocale}
   </a>
 </nav>
+
+<script>
+  const menu = document.querySelector<HTMLElement>("#menu");
+  const nav = document.querySelector<HTMLElement>("header nav");
+  const links = document.querySelectorAll<HTMLAnchorElement>('header nav a[href^="#"]');
+  const sections = document.querySelectorAll<HTMLElement>("main section[id], footer[id]");
+  let current = "";
+  let scheduled = false;
+
+  function updateLocation(): void {
+    scheduled = false;
+    const marker = (nav?.offsetHeight ?? 0) + 48;
+    let active = "hero";
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top > marker) break;
+      active = section.id;
+    }
+    const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    if (bottom) active = location.hash === "#contact" ? "contact" : "footer";
+    if (active === current) return;
+    current = active;
+    for (const link of links) {
+      if (link.hash === `#${active}`) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  }
+  function scheduleUpdate(): void {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(updateLocation);
+  }
+  window.addEventListener("scroll", scheduleUpdate, { passive: true });
+  window.addEventListener("resize", scheduleUpdate);
+  window.addEventListener("hashchange", scheduleUpdate);
+  updateLocation();
+  matchMedia("(min-width: 70.01rem)").addEventListener("change", () => {
+    if (menu?.matches(":popover-open")) menu.hidePopover();
+  });
+  menu?.addEventListener("click", (event) => {
+    if (event.target instanceof HTMLAnchorElement && menu.matches(":popover-open")) menu.hidePopover();
+  });
+</script>
+<style>
+  :global(html) {
+    --header: 5rem;
+    scroll-padding-top: calc(var(--header) + 20px);
+  }
+  nav,
+  ul,
+  a,
+  button {
+    display: flex;
+    align-items: center;
+  }
+  nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    height: var(--header);
+    background: #030605fa;
+    border-bottom: 1px solid #a9b98a40;
+    padding-inline: 4vw;
+    gap: 2vw;
+    font: 600 0.84rem var(--font-label);
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+  }
+  a,
+  button {
+    min-height: 44px;
+    justify-content: center;
+    transition: color 160ms;
+  }
+  a:hover,
+  button:hover,
+  .language {
+    color: var(--color-lichen-300);
+  }
+  .home {
+    font: 400 1.85rem var(--font-display);
+    text-transform: none;
+    letter-spacing: 0;
+    gap: 0.65rem;
+    margin-right: auto;
+  }
+  img {
+    filter: brightness(2);
+  }
+  ul {
+    position: static;
+    margin: 0;
+    gap: 2vw;
+    color: inherit;
+    background: none;
+  }
+  .contact {
+    border: 1px solid var(--color-moss-500);
+    padding-inline: 1.25rem;
+  }
+  .contact:hover {
+    background: var(--color-pine-800);
+  }
+  a[aria-current]:not(.home) {
+    color: var(--color-lichen-300);
+  }
+  .contact[aria-current] {
+    background: var(--color-pine-800);
+  }
+  li a {
+    position: relative;
+  }
+  li a::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transition: transform 160ms var(--ease-strike);
+  }
+  li a:is(:hover, [aria-current])::after {
+    transform: scaleX(1);
+  }
+  path {
+    transform-origin: center;
+    transition:
+      transform 160ms var(--ease-strike),
+      opacity 90ms;
+  }
+  nav:has(:popover-open) path:first-child {
+    transform: rotate(45deg) translateY(7px);
+  }
+  nav:has(:popover-open) path:nth-child(2) {
+    opacity: 0;
+  }
+  nav:has(:popover-open) path:last-child {
+    transform: rotate(-45deg) translateY(-7px);
+  }
+  button {
+    display: none;
+    cursor: pointer;
+    order: 1;
+  }
+  @media (max-width: 70rem) {
+    :global(html) {
+      --header: 4.25rem;
+    }
+    nav {
+      gap: 0.5rem;
+      padding-inline: 3vw;
+    }
+    button,
+    .language {
+      display: flex;
+      width: 44px;
+    }
+    ul {
+      display: none;
+    }
+    ul:popover-open {
+      position: fixed;
+      inset: var(--header) 0 auto;
+      width: 100%;
+      max-height: calc(100dvh - var(--header));
+      display: block;
+      background: var(--color-pine-950);
+      padding: 1rem;
+      border-bottom: 1px solid var(--color-moss-500);
+    }
+    li a {
+      width: fit-content;
+      margin: auto;
+      min-height: 48px;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      ul:popover-open {
+        animation: open-menu 160ms var(--ease-strike);
+      }
+    }
+    @keyframes open-menu {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+    }
+    ul::backdrop {
+      background: #0009;
+      top: var(--header);
+    }
+    .contact {
+      padding-inline: 0.65rem;
+    }
+  }
+  @media (max-width: 34rem) {
+    .home {
+      font-size: 0;
+      gap: 0;
+    }
+  }
+</style>

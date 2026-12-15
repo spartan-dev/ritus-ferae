@@ -1,30 +1,125 @@
 ---
+import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
-import { localeTags, resolveLocale, siteTimeZone, useTranslations } from "../../i18n";
+import band from "../../assets/brand/band.jpg";
+import { localeTags, resolveLocale, useTranslations } from "../../i18n";
 
 const locale = resolveLocale(Astro.currentLocale);
-const t = useTranslations(locale);
-
-const videos = (await getCollection("videos")).sort(
-  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
-);
-const dateFormat = new Intl.DateTimeFormat(localeTags[locale].intl, { dateStyle: "medium", timeZone: siteTimeZone });
+const t = useTranslations(locale).videos;
+const videos = (await getCollection("videos"))
+  .filter(({ id }) => !id.startsWith("placeholder-"))
+  .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
+const dateFormat = new Intl.DateTimeFormat(localeTags[locale].intl, { dateStyle: "medium", timeZone: "UTC" });
+const preview = import.meta.env.DEV && !videos.length;
 ---
 
-<section id="videos" aria-labelledby="videos-title">
-  <h2 id="videos-title">{t.videos.title}</h2>
-  {videos.length === 0 ? (
-    <p>{t.videos.empty}</p>
+<section id="videos" aria-labelledby="videos-title" class="bg-bg-alt px-gutter py-section">
+  <h2 id="videos-title" class="text-center text-2xl">
+    {t.title}
+  </h2>
+  {preview && <p class="mt-2 text-center text-fg-muted">{t.preview}</p>}
+  {!preview && !videos.length ? (
+    <p class="mt-stack text-center text-lg text-fg-muted">{t.empty}</p>
   ) : (
-    <ul>
-      {videos.map(({ data }) => (
-        <li>
-          <a href={`https://www.youtube.com/watch?v=${data.youtubeId}`} target="_blank" rel="noopener noreferrer">
-            {data.title}
-          </a>{" "}
-          <time datetime={data.publishedAt.toISOString()}>{dateFormat.format(data.publishedAt)}</time>
-        </li>
-      ))}
+    <ul class="mx-auto mt-10 grid max-w-6xl gap-8 md:grid-cols-2">
+      {preview
+        ? t.covers.map((title, i) => (
+            <li>
+              <div class="cover">
+                <Image src={band} width={1440} alt="" class:list={{ detail: i === 1 }} />
+              </div>
+              <h3 class="mt-4 text-lg">{title}</h3>
+            </li>
+          ))
+        : videos.map(({ data }) => (
+            <li>
+              <a
+                class="cover"
+                href={`https://www.youtube.com/watch?v=${data.youtubeId}`}
+                data-video={data.youtubeId}
+                data-title={data.title}
+                aria-label={`${t.play} ${data.title}`}
+              >
+                <img
+                  src={`https://i.ytimg.com/vi/${data.youtubeId}/hqdefault.jpg`}
+                  loading="lazy"
+                  width="480"
+                  height="360"
+                  alt=""
+                />
+              </a>
+              <h3 class="mt-4 text-lg">{data.title}</h3>
+              <time class="text-fg-muted" datetime={data.publishedAt.toISOString()}>
+                {dateFormat.format(data.publishedAt)}
+              </time>
+            </li>
+          ))}
     </ul>
   )}
 </section>
+<script>
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("#videos [data-video]")) {
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const player = document.createElement("iframe");
+      player.title = link.dataset.title ?? "YouTube";
+      player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      player.src = `https://www.youtube-nocookie.com/embed/${link.dataset.video}?autoplay=1`;
+      player.className = "aspect-video w-full";
+      link.replaceWith(player);
+      player.focus();
+    });
+  }
+</script>
+<style>
+  li:only-child {
+    grid-column: 1/-1;
+    width: min(100%, 54rem);
+    margin: auto;
+  }
+  .cover {
+    display: grid;
+    place-items: center;
+    position: relative;
+    aspect-ratio: 16/9;
+    overflow: hidden;
+    background: black;
+  }
+  img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 25%;
+  }
+  .detail {
+    transform: scale(2.3);
+    transform-origin: 55% 100%;
+    object-position: bottom;
+    filter: grayscale(1);
+  }
+  .cover::before,
+  .cover::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+  }
+  .cover::before {
+    inset: 0;
+    box-shadow: var(--shadow-inset), var(--shadow-sunk);
+    background: #0002;
+  }
+  .cover::after {
+    width: 3.8rem;
+    aspect-ratio: 1;
+    background: var(--color-lichen-300);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' stroke='black' stroke-width='2' fill='none'/%3E%3Cpath d='M25 19L45 32 25 45Z'/%3E%3C/svg%3E");
+    transition: transform 160ms;
+  }
+  a:hover::after,
+  a:focus-visible::after {
+    transform: scale(1.12);
+    background: white;
+  }
+</style>

@@ -1,12 +1,143 @@
 ---
-import { useTranslations } from "../../i18n";
+import { resolveLocale, useTranslations } from "../../i18n";
 
-const t = useTranslations(Astro.currentLocale);
+const locale = resolveLocale(Astro.currentLocale);
+const t = useTranslations(locale).contact;
 ---
 
-<section id="contact" aria-labelledby="contact-title">
-  <h2 id="contact-title">{t.contact.title}</h2>
-  <p>
-    {t.contact.body} <a href={`mailto:${t.contact.email}`}>{t.contact.email}</a>
-  </p>
+<section id="contact" aria-labelledby="contact-title" class="px-gutter py-section">
+  <div class="mx-auto grid max-w-5xl gap-9 md:grid-cols-[2fr_3fr] md:gap-16">
+    <div>
+      <h2 id="contact-title" class="text-2xl">
+        {t.title}
+      </h2>
+      <p class="mt-stack text-xl text-accent">{t.lead}</p>
+      <p class="mt-4 max-w-sm text-lg">{t.body}</p>
+    </div>
+    <form
+      name="contact"
+      method="post"
+      action="/"
+      data-netlify="true"
+      data-netlify-honeypot="bot-field"
+      data-success={t.success}
+      data-failure={t.failure}
+      data-pending={t.pending}
+      data-valid={t.valid}
+      class="grid gap-5"
+    >
+      <input type="hidden" name="form-name" value="contact" />
+      <input type="hidden" name="language" value={locale} />
+      <label hidden>
+        Leave this field blank
+        <input name="bot-field" autocomplete="off" />
+      </label>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <label>
+          {t.person}
+          <input name="name" autocomplete="name" required maxlength="120" pattern=".*\S.*" />
+        </label>
+        <label>
+          {t.email}
+          <input type="email" name="email" autocomplete="email" required maxlength="254" />
+        </label>
+      </div>
+      <label>
+        {t.message}
+        <textarea name="message" required rows="5" maxlength="5000"></textarea>
+      </label>
+      <div class="flex flex-wrap items-center gap-4">
+        <button type="submit" class="bg-accent text-on-accent hover:bg-accent-hover disabled:opacity-60">
+          {t.send}
+        </button>
+        <p role="status" class="text-fg-muted">
+          {import.meta.env.DEV && t.preview}
+        </p>
+      </div>
+    </form>
+  </div>
 </section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("#contact form");
+  if (form) {
+    const button = form.querySelector("button");
+    const status = form.querySelector('[role="status"]');
+    form.addEventListener("submit", async (event): Promise<void> => {
+      event.preventDefault();
+      if (!button || !status || button.disabled) return;
+      if (import.meta.env.DEV) {
+        status.textContent = form.dataset.valid ?? "";
+        return;
+      }
+      const body = new URLSearchParams();
+      for (const [key, value] of new FormData(form)) {
+        if (typeof value === "string") body.append(key, value);
+      }
+      button.disabled = true;
+      status.textContent = form.dataset.pending ?? "";
+      try {
+        const response = await fetch(form.action, { method: "POST", body });
+        if (!response.ok) throw new Error(`Contact form returned HTTP ${response.status}.`);
+        form.reset();
+        status.textContent = form.dataset.success ?? "";
+      } catch (cause) {
+        status.textContent = form.dataset.failure ?? "";
+        console.error(new Error("Contact submission failed. Check the network and Netlify Forms settings.", { cause }));
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  section {
+    --section-texture: var(--texture-canopy);
+  }
+  form,
+  label {
+    min-width: 0;
+  }
+  label,
+  button {
+    font: 600 0.875rem var(--font-label);
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+  input,
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 0.6rem;
+    border-radius: 2px 2px 0 0;
+    background: var(--color-pine-900);
+    box-shadow: var(--shadow-sunk);
+    border-bottom: 1px solid var(--color-moss-500);
+    padding: 0.6rem 0.9rem;
+    font: 400 1.15rem/1.4 var(--font-body);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  textarea {
+    resize: vertical;
+  }
+  input:user-invalid,
+  textarea:user-invalid {
+    border-color: var(--color-ember);
+  }
+  button {
+    padding: 1rem 1.6rem;
+    cursor: pointer;
+    transition: background-color 160ms;
+  }
+  button:disabled {
+    cursor: wait;
+  }
+  @media (max-width: 40rem) {
+    button {
+      width: 100%;
+    }
+  }
+</style>

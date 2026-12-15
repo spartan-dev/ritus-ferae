@@ -3,33 +3,125 @@ import { getCollection } from "astro:content";
 import { localeTags, resolveLocale, siteTimeZone, useTranslations } from "../../i18n";
 
 const locale = resolveLocale(Astro.currentLocale);
-const t = useTranslations(locale);
+const t = useTranslations(locale).shows;
+const entries = await getCollection("shows");
+const now = Date.now();
+const upcoming = entries.filter(({ id, data }) => !id.startsWith("placeholder-") && data.date.getTime() >= now);
+const preview = upcoming.length === 0 && import.meta.env.DEV;
+const shows = (preview ? entries.filter(({ id }) => id.startsWith("placeholder-")) : upcoming).sort(
+  (a, b) => a.data.date.getTime() - b.data.date.getTime(),
+);
 
-const shows = (await getCollection("shows")).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
-const dateFormat = new Intl.DateTimeFormat(localeTags[locale].intl, { dateStyle: "long", timeZone: siteTimeZone });
+const formatter = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(localeTags[locale].intl, { ...options, timeZone: siteTimeZone });
+const day = formatter({ day: "2-digit" });
+const month = formatter({ month: "short", year: "numeric" });
 ---
 
-<section id="shows" aria-labelledby="shows-title">
-  <h2 id="shows-title">{t.shows.title}</h2>
-  {shows.length === 0 ? (
-    <p>{t.shows.empty}</p>
-  ) : (
-    <ul>
-      {shows.map(({ data }) => (
-        <li>
-          <time datetime={data.date.toISOString()}>{dateFormat.format(data.date)}</time> — {data.city}, {data.country} —{" "}
-          {data.venue} —{" "}
-          {data.soldOut ? (
-            <span>{t.shows.soldOut}</span>
-          ) : (
-            data.ticketUrl && (
-              <a href={data.ticketUrl} target="_blank" rel="noopener noreferrer">
-                {t.shows.tickets}
+<section id="shows" aria-labelledby="shows-title" class="px-gutter py-section">
+  <div class="mx-auto max-w-5xl">
+    <h2 id="shows-title" class="text-center text-2xl">
+      {t.title}
+    </h2>
+    {preview && <p class="mt-2 text-center text-fg-muted">{t.preview}</p>}
+    {shows.length === 0 ? (
+      <p class="mt-stack text-center text-lg text-fg-muted">{t.empty}</p>
+    ) : (
+      <ul class="mt-10 border-t border-border-strong">
+        {shows.map(({ data }) => (
+          <li class:list={["border-b border-border-strong py-stack", { "text-fg-muted": data.soldOut }]}>
+            <time datetime={data.date.toISOString()} class="border border-border">
+              <strong>{day.format(data.date)}</strong>
+              {month.format(data.date)}
+            </time>
+            <div>
+              <h3 class="text-lg md:text-xl">
+                {preview ? t.city : data.city} <small class="text-accent">{data.country}</small>
+              </h3>
+              <p class="text-lg text-fg-muted">{preview ? t.venue : data.venue}</p>
+            </div>
+            {data.soldOut ? (
+              <span class="sold">{t.soldOut}</span>
+            ) : !data.ticketUrl ? (
+              <span class="text-accent">{t.free}</span>
+            ) : (
+              <a
+                class="bg-accent text-on-accent hover:bg-accent-hover"
+                href={data.ticketUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t.tickets} ↗
               </a>
-            )
-          )}
-        </li>
-      ))}
-    </ul>
-  )}
+            )}
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
 </section>
+<style>
+  section {
+    --section-texture: var(--texture-canopy);
+  }
+  li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 3rem);
+  }
+  time,
+  span,
+  a,
+  small {
+    font: 600 0.875rem var(--font-label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  time {
+    display: grid;
+    place-content: center;
+    text-align: center;
+    width: 6.75rem;
+    height: 6.75rem;
+    font-variant-numeric: lining-nums;
+    font-size: 0.76rem;
+  }
+  strong {
+    font-size: 2.625rem;
+    line-height: 1.12;
+    font-weight: 600;
+  }
+  small {
+    margin-left: 0.35rem;
+  }
+  .sold {
+    border: 1px solid var(--color-ash-500);
+    padding: 0.4rem 0.8rem;
+  }
+  a {
+    padding: 0.9rem 1.5rem;
+    transition: background-color 160ms;
+  }
+  @media (max-width: 44rem) {
+    li {
+      grid-template-columns: auto 1fr;
+      gap: 0.65rem 1rem;
+    }
+    time {
+      grid-row: span 2;
+      width: 5.5rem;
+      height: 5.75rem;
+      font-size: 0.66rem;
+    }
+    span,
+    a {
+      grid-column: 2;
+      justify-self: start;
+      font-size: 0.77rem;
+    }
+    h3 {
+      line-height: 1.25;
+    }
+  }
+</style>

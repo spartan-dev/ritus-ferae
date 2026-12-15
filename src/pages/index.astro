@@ -28,3 +28,18 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   </main>
   <Footer />
 </BaseLayout>
+
+<script>
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches && "IntersectionObserver" in window) {
+    const entrances = new IntersectionObserver((entries, observer) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("entered");
+        observer.unobserve(entry.target);
+      }
+    });
+    for (const section of document.querySelectorAll("main > section:not(#hero), #footer")) {
+      if (section.getBoundingClientRect().top >= window.innerHeight) entrances.observe(section);
+    }
+  }
+</script>

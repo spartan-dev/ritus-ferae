@@ -1,10 +1,68 @@
 ---
+import { Image } from "astro:assets";
+import antlers from "../../assets/brand/antlers.png";
 import { useTranslations } from "../../i18n";
 
 const t = useTranslations(Astro.currentLocale);
 ---
 
-<section id="about" aria-labelledby="about-title">
-  <h2 id="about-title">{t.about.title}</h2>
-  <p>{t.about.body}</p>
+<section id="about" aria-labelledby="about-title" class="bg-bg-alt px-gutter py-section">
+  <div class="mx-auto grid max-w-5xl items-center gap-8 md:grid-cols-2 md:gap-16">
+    <div class="crest">
+      <Image src={antlers} alt="" width={800} />
+    </div>
+    <div>
+      <h2 id="about-title" class="text-2xl">
+        {t.about.title}
+      </h2>
+      <p class="mt-stack text-xl text-accent">{t.about.lead}</p>
+      <p class="mt-5 text-lg">{t.about.body}</p>
+    </div>
+  </div>
 </section>
+
+<style>
+  section {
+    position: relative;
+    --section-texture: radial-gradient(ellipse at 25% 50%, var(--color-pine-900), transparent 65%);
+  }
+  section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--texture-grain);
+    opacity: var(--texture-grain-opacity);
+  }
+  .crest {
+    position: relative;
+    isolation: isolate;
+    width: min(100%, 27rem);
+    margin-inline: auto;
+  }
+  .crest::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 67%;
+    aspect-ratio: 1;
+    left: 16.5%;
+    top: 13%;
+    border-radius: 50%;
+    border: 1px solid var(--color-moss-500);
+    outline: 1px solid var(--color-pine-800);
+    outline-offset: 9px;
+    background: var(--texture-hatch);
+  }
+  img {
+    filter: brightness(1.65);
+  }
+  @media (max-width: 48rem) {
+    .crest {
+      width: min(62vw, 16rem);
+    }
+    h2 {
+      text-align: center;
+    }
+  }
+</style>

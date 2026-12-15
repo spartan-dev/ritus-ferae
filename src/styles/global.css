@@ -215,3 +215,118 @@
     scroll-behavior: auto !important;
   }
 }
+
+main > section:not(#hero) {
+  position: relative;
+  background-image:
+    linear-gradient(to bottom, #020504 0, transparent 4rem, transparent calc(100% - 4rem), #020504),
+    var(--section-texture, none);
+}
+
+main > section:not(#hero)::after {
+  content: "";
+  position: absolute;
+  inset: -14px 0 auto;
+  margin-inline: auto;
+  height: 28px;
+  width: min(70%, 23rem);
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 28' fill='none' stroke='%237d9160'%3E%3Cpath d='M64 4L69 14 64 24 59 14ZM56 16L35 14 24 6M44 15L38 7M35 14H0M72 16L93 14 104 6M84 15L90 7M93 14H128'/%3E%3C/svg%3E")
+      center / 128px 28px no-repeat,
+    linear-gradient(
+        90deg,
+        transparent,
+        #7d9160 calc(50% - 64px),
+        transparent calc(50% - 64px),
+        transparent calc(50% + 64px),
+        #7d9160 calc(50% + 64px),
+        transparent
+      )
+      center / 100% 1px no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(9px);
+    }
+  }
+  @keyframes band-rise {
+    from {
+      opacity: 0;
+      transform: translateY(min(32%, 15rem));
+    }
+  }
+  @keyframes wordmark-enter {
+    from {
+      opacity: 0;
+      transform: translateX(-36%);
+    }
+  }
+  @keyframes branch {
+    from {
+      opacity: 0;
+      transform: scaleX(0.5);
+    }
+  }
+  #hero {
+    --hero-ease: cubic-bezier(0.22, 0.55, 0.22, 1);
+    --departure: 0;
+  }
+  #hero .portrait {
+    animation: band-rise 1650ms var(--hero-ease);
+    translate: 0 calc(var(--departure) * 32%);
+  }
+  #hero h1 {
+    animation: wordmark-enter 1250ms var(--hero-ease) 260ms backwards;
+    translate: calc(var(--departure) * -42%) 0;
+  }
+  #hero :is(.portrait, h1) img {
+    opacity: calc(1 - var(--departure));
+  }
+  #hero .identity > :not(h1) {
+    animation: arrive 300ms var(--hero-ease) 720ms backwards;
+  }
+  #hero .identity > .actions {
+    animation-delay: 840ms;
+  }
+  main > section.entered::after {
+    animation: branch 260ms var(--ease-strike);
+  }
+  .entered > :is(h2, div, ul, p) {
+    animation: arrive 260ms var(--ease-strike);
+  }
+  #gallery dialog[open] {
+    animation: arrive 160ms var(--ease-strike);
+  }
+  #hero .down svg,
+  #gallery li img,
+  #merch li img,
+  #footer .mark img {
+    transition: transform 260ms var(--ease-strike);
+  }
+  #hero .down:is(:hover, :focus-visible) svg {
+    transform: translateY(4px);
+  }
+  #gallery li button:is(:hover, :focus-visible) img {
+    transform: scale(1.035);
+  }
+  #merch li:is(:hover, :focus-within) img,
+  #footer .mark:hover img {
+    transform: scale(1.05);
+  }
+  :is(#hero .actions a, #contact button, #merch li a, #shows li a, nav .contact) {
+    transition:
+      scale 90ms var(--ease-snap),
+      background-color 160ms,
+      color 160ms;
+  }
+  :is(#hero .actions a, #contact button, #merch li a, #shows li a, nav .contact):active {
+    scale: 0.97;
+  }
+}

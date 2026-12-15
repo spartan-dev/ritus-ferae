@@ -1,4 +1,4 @@
-export type SocialPlatform = "instagram" | "youtube" | "spotify" | "facebook" | "tiktok" | "bandcamp";
+export type SocialPlatform = "instagram" | "youtube" | "spotify" | "facebook" | "appleMusic";
 
 export interface Social {
   platform: SocialPlatform;
@@ -12,6 +12,5 @@ export const socials: readonly Social[] = [
   { platform: "youtube", label: "YouTube", url: "https://youtube.com/@placeholder" },
   { platform: "spotify", label: "Spotify", url: "https://open.spotify.com/artist/placeholder" },
   { platform: "facebook", label: "Facebook", url: "https://facebook.com/placeholder" },
-  { platform: "tiktok", label: "TikTok", url: "https://tiktok.com/@placeholder" },
-  { platform: "bandcamp", label: "Bandcamp", url: "https://placeholder.bandcamp.com" },
+  { platform: "appleMusic", label: "Apple Music", url: "https://music.apple.com/placeholder" },
 ];

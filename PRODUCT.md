@@ -40,8 +40,9 @@ Ritus Ferae is a dark medieval / pagan folk band from Mexico City. The lineup is
 What the site must do:
 
 1. Convey the band's identity (sound and look) within the first 5 seconds.
-2. List upcoming shows with date, city, venue, ticket link and sold-out state.
-3. Embed YouTube videos and link every social channel: Instagram, YouTube, Spotify, Facebook, TikTok, Bandcamp.
+2. List upcoming shows by date with city and venue. Link to external ticket sellers when available.
+   Show free admission when the link is absent. Sold-out status takes priority.
+3. Embed YouTube videos and link every social channel: Instagram, YouTube, Spotify, Facebook, Apple Music.
 4. Show a gallery of live and promo photos.
 5. Show merch, with each item linking out to an **external shop** for purchase. There is no on-site checkout.
 6. Provide a contact/booking form handled by **Netlify Forms**, which means the site deploys to Netlify.
@@ -95,3 +96,10 @@ Everything in the repo today is placeholder: content entries, social URLs, conta
 - Respect `prefers-reduced-motion`.
 - Alt text is required on every image.
 - Usable on small mobile screens with one-handed tap targets.
+
+## Future show updates
+
+Evaluate an external calendar or a Trello board for show data.
+Editors need to publish dates without a new site deployment.
+Consider a runtime API that returns public show details and keeps credentials on the server.
+Keep the existing date order and admission rules.
