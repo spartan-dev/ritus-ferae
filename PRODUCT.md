@@ -32,7 +32,7 @@ Ritus Ferae is a dark medieval / pagan folk band from Mexico City. The lineup is
 
 - Most traffic is mobile and arrives from social links (Instagram bio, YouTube descriptions), often on 4G.
 - Bookers usually evaluate in one sitting: bio, then photos and videos, then contact.
-- Editors change content through Astro content collections: `shows`, `gallery`, `merch`, `videos` in `src/content/`, plus socials in `src/data/socials.ts`.
+- Editors manage shows in Trello. Astro content collections include `gallery`, `merch`, `videos` in `src/content/`, plus socials in `src/data/socials.ts`.
 - The site has two languages: Spanish is the default at `/`, English is at `/en/`.
 
 ## Capabilities and Constraints
@@ -59,7 +59,7 @@ Technical constraints:
 Open decisions:
 
 - Which external merch shop the buy links go to.
-- The production domain. `site` in `astro.config.mjs` is still a placeholder.
+- Select a custom domain to replace the Netlify domain.
 - Whether the "sound" part of the 5-second identity uses actual audio, and if so how it starts. Browsers block autoplay with sound, so a user gesture would be needed.
 
 ## Brand Commitments
@@ -97,9 +97,9 @@ Everything in the repo today is placeholder: content entries, social URLs, conta
 - Alt text is required on every image.
 - Usable on small mobile screens with one-handed tap targets.
 
-## Future show updates
+## Show updates
 
-Evaluate an external calendar or a Trello board for show data.
-Editors need to publish dates without a new site deployment.
-Consider a runtime API that returns public show details and keeps credentials on the server.
-Keep the existing date order and admission rules.
+Editors manage dates in the Nuevos list on Trello.
+The site requests public show details from a Netlify function at runtime.
+The function reads the selected cover attachment and keeps credentials on the server.
+Editors can update dates without a deployment.

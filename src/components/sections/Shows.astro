@@ -1,21 +1,6 @@
 ---
-import { getCollection } from "astro:content";
-import { localeTags, resolveLocale, siteTimeZone, useTranslations } from "../../i18n";
-
-const locale = resolveLocale(Astro.currentLocale);
-const t = useTranslations(locale).shows;
-const entries = await getCollection("shows");
-const now = Date.now();
-const upcoming = entries.filter(({ id, data }) => !id.startsWith("placeholder-") && data.date.getTime() >= now);
-const preview = upcoming.length === 0 && import.meta.env.DEV;
-const shows = (preview ? entries.filter(({ id }) => id.startsWith("placeholder-")) : upcoming).sort(
-  (a, b) => a.data.date.getTime() - b.data.date.getTime(),
-);
-
-const formatter = (options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat(localeTags[locale].intl, { ...options, timeZone: siteTimeZone });
-const day = formatter({ day: "2-digit" });
-const month = formatter({ month: "short", year: "numeric" });
+import { useTranslations } from "../../i18n";
+const t = useTranslations(Astro.currentLocale).shows;
 ---
 
 <section id="shows" aria-labelledby="shows-title" class="px-gutter py-section">
@@ -23,43 +8,111 @@ const month = formatter({ month: "short", year: "numeric" });
     <h2 id="shows-title" class="text-center text-2xl">
       {t.title}
     </h2>
-    {preview && <p class="mt-2 text-center text-fg-muted">{t.preview}</p>}
-    {shows.length === 0 ? (
-      <p class="mt-stack text-center text-lg text-fg-muted">{t.empty}</p>
-    ) : (
-      <ul class="mt-10 border-t border-border-strong">
-        {shows.map(({ data }) => (
-          <li class:list={["border-b border-border-strong py-stack", { "text-fg-muted": data.soldOut }]}>
-            <time datetime={data.date.toISOString()} class="border border-border">
-              <strong>{day.format(data.date)}</strong>
-              {month.format(data.date)}
-            </time>
-            <div>
-              <h3 class="text-lg md:text-xl">
-                {preview ? t.city : data.city} <small class="text-accent">{data.country}</small>
-              </h3>
-              <p class="text-lg text-fg-muted">{preview ? t.venue : data.venue}</p>
-            </div>
-            {data.soldOut ? (
-              <span class="sold">{t.soldOut}</span>
-            ) : !data.ticketUrl ? (
-              <span class="text-accent">{t.free}</span>
-            ) : (
-              <a
-                class="bg-accent text-on-accent hover:bg-accent-hover"
-                href={data.ticketUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t.tickets} ↗
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
-    )}
+    <p role="status" class="mt-3 text-center text-fg-muted">
+      {t.loading}
+    </p>
+    <button hidden class="retry mx-auto p-3 text-accent">
+      {t.retry}
+    </button>
+    <ul hidden class="mt-10 border-t border-border-strong"></ul>
+    <template>
+      <li class="border-b border-border-strong py-stack">
+        <time class="border border-border">
+          <strong></strong>
+          <small></small>
+        </time>
+        <div>
+          <h3 class="text-lg md:text-xl"></h3>
+          <p class="place text-lg text-fg-muted"></p>
+          <p class="hours text-fg-muted lining-nums"></p>
+        </div>
+        <div class="actions flex flex-wrap items-center gap-4">
+          <button type="button" aria-haspopup="dialog">
+            <img alt="" loading="lazy" width="64" height="84" />
+          </button>
+          <span class="text-accent">{t.free}</span>
+          <a class="bg-accent text-on-accent hover:bg-accent-hover" target="_blank" rel="noopener noreferrer">
+            {t.tickets} ↗
+          </a>
+        </div>
+      </li>
+    </template>
+    <dialog aria-label={t.flyer}>
+      <button aria-label={t.close}>×</button>
+      <img alt="" />
+    </dialog>
   </div>
 </section>
+<script>
+  import { localeTags, resolveLocale, siteTimeZone, useTranslations } from "../../i18n";
+  import type { Show } from "../../../lib/shows";
+  const locale = resolveLocale(document.documentElement.lang);
+  const t = useTranslations(locale).shows;
+  const format = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(localeTags[locale].intl, { ...options, timeZone: siteTimeZone });
+  const day = format({ day: "2-digit" });
+  const month = format({ month: "short", year: "numeric" });
+  const hours = format({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  const root = document.querySelector<HTMLElement>("#shows")!;
+  const list = root.querySelector("ul")!;
+  const status = root.querySelector('[role="status"]')!;
+  const retry = root.querySelector<HTMLButtonElement>(".retry")!;
+  const template = root.querySelector("template")!;
+  const dialog = root.querySelector("dialog")!;
+  dialog.addEventListener("click", () => dialog.close());
+
+  function row(show: Show): Node {
+    const item = template.content.cloneNode(true) as DocumentFragment;
+    const start = new Date(show.start);
+    const date = item.querySelector("time")!;
+    date.dateTime = show.start;
+    date.querySelector("strong")!.textContent = day.format(start);
+    date.querySelector("small")!.textContent = month.format(start);
+    item.querySelector("h3")!.textContent = show.venue;
+    item.querySelector(".place")!.textContent = [show.city, show.country].join(", ");
+    item.querySelector(".hours")!.textContent = hours.format(start) + " – " + hours.format(new Date(show.end));
+    const link = item.querySelector("a")!;
+    if (show.soldOut) item.querySelector("span")!.textContent = t.soldOut;
+    if (show.tickets && /^https?:\/\//i.test(show.tickets)) {
+      link.href = show.tickets;
+      item.querySelector("span")!.remove();
+    } else link.remove();
+    const button = item.querySelector("button")!;
+    if (show.flyer && /^\/api\/shows\/[a-f0-9]{24}\/flyer$/.test(show.flyer)) {
+      const img = button.querySelector("img")!;
+      img.addEventListener("error", () => button.remove());
+      img.src = show.flyer;
+      button.setAttribute("aria-label", t.flyer + " · " + show.venue);
+      button.addEventListener("click", () => {
+        const full = dialog.querySelector("img")!;
+        full.src = img.src;
+        full.alt = show.venue;
+        dialog.showModal();
+      });
+    } else button.remove();
+    return item;
+  }
+
+  async function loadShows(): Promise<void> {
+    retry.hidden = true;
+    status.textContent = t.loading;
+    try {
+      const response = await fetch("/api/shows", { signal: AbortSignal.timeout(15000) });
+      if (!response.ok) throw new Error("Check the shows endpoint. HTTP " + response.status);
+      const { data }: { data: Show[] } = await response.json();
+      const shows = data.filter((show) => Date.parse(show.end) > Date.now());
+      list.replaceChildren(...shows.map(row));
+      list.hidden = !shows.length;
+      status.textContent = shows.length ? t.timezone : t.empty;
+    } catch (cause) {
+      console.error(new Error("Could not retrieve shows. Check /api/shows.", { cause }));
+      status.textContent = t.failure;
+      retry.hidden = false;
+    }
+  }
+  retry.addEventListener("click", loadShows);
+  void loadShows();
+</script>
 <style>
   section {
     --section-texture: var(--texture-canopy);
@@ -72,8 +125,7 @@ const month = formatter({ month: "short", year: "numeric" });
   }
   time,
   span,
-  a,
-  small {
+  a {
     font: 600 0.875rem var(--font-label);
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -85,43 +137,62 @@ const month = formatter({ month: "short", year: "numeric" });
     width: 6.75rem;
     height: 6.75rem;
     font-variant-numeric: lining-nums;
-    font-size: 0.76rem;
   }
   strong {
     font-size: 2.625rem;
     line-height: 1.12;
     font-weight: 600;
   }
-  small {
-    margin-left: 0.35rem;
-  }
-  .sold {
-    border: 1px solid var(--color-ash-500);
-    padding: 0.4rem 0.8rem;
-  }
   a {
     padding: 0.9rem 1.5rem;
     transition: background-color 160ms;
   }
-  @media (max-width: 44rem) {
+  button {
+    cursor: pointer;
+  }
+  .retry:not([hidden]) {
+    display: block;
+  }
+  li img {
+    width: 4rem;
+    height: 5.25rem;
+    object-fit: cover;
+    border: 1px solid var(--color-moss-500);
+  }
+  dialog {
+    margin: auto;
+    background: transparent;
+    color: var(--color-bone);
+  }
+  dialog::backdrop {
+    background: #000e;
+  }
+  dialog button {
+    display: block;
+    margin-left: auto;
+    width: 48px;
+    height: 48px;
+    font-size: 2rem;
+  }
+  dialog img {
+    max-height: 80dvh;
+    max-width: 92vw;
+    object-fit: contain;
+  }
+  @media (max-width: 48rem) {
     li {
-      grid-template-columns: auto 1fr;
+      grid-template-columns: auto minmax(0, 1fr);
       gap: 0.65rem 1rem;
+      overflow-wrap: anywhere;
     }
     time {
-      grid-row: span 2;
-      width: 5.5rem;
+      width: 5rem;
       height: 5.75rem;
-      font-size: 0.66rem;
+      font-size: 0.78rem;
     }
-    span,
-    a {
+    .actions {
       grid-column: 2;
-      justify-self: start;
       font-size: 0.77rem;
-    }
-    h3 {
-      line-height: 1.25;
     }
   }
 </style>

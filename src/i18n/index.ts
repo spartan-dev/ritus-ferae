@@ -26,8 +26,4 @@ export const localeTags: Record<Locale, { intl: string; og: string }> = {
 export const sectionIds = ["hero", "about", "shows", "videos", "gallery", "merch", "contact", "footer"] as const;
 export type SectionId = (typeof sectionIds)[number];
 
-/**
- * Timezone used for all date formatting, so output doesn't depend on the build machine.
- * Date-only strings (e.g. "2026-06-01") parse as UTC midnight and still render on the same calendar day here.
- */
-export const siteTimeZone = "Europe/Madrid";
+export const siteTimeZone = "America/Mexico_City";

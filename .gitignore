@@ -25,3 +25,8 @@ pnpm-debug.log*
 
 # Impeccable: local-only config (runtime dirs like questions/, mocks/, review/ ignore themselves)
 .impeccable/config.local.json
+
+# Local Netlify project link
+.netlify/
+.env.*
+!.env.example
