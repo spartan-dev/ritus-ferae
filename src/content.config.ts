@@ -14,19 +14,20 @@ const shows = defineCollection({
   }),
 });
 
+const localizedText = z.object({ es: z.string().min(1), en: z.string().min(1) });
+
 const gallery = defineCollection({
   loader: glob({ pattern: "**/*.json", base: "./src/content/gallery" }),
   schema: ({ image }) =>
     z.object({
       image: image(),
       // Alt text is mandatory for every image.
-      alt: z.string().min(1, "alt text is required"),
+      alt: localizedText,
+      layout: z.enum(["portrait", "wide", "tall", "standard"]).default("standard"),
       caption: z.string().optional(),
       date: z.coerce.date().optional(),
     }),
 });
-
-const localizedText = z.object({ es: z.string().min(1), en: z.string().min(1) });
 
 const merch = defineCollection({
   loader: glob({ pattern: "**/*.json", base: "./src/content/merch" }),

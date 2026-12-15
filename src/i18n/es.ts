@@ -47,7 +47,6 @@ export const es = {
     empty: "No hay videos todavía.",
   },
   gallery: {
-    portrait: "Retrato de integrante de Ritus Ferae",
     close: "Cerrar",
     previous: "Foto anterior",
     next: "Foto siguiente",

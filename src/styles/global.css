@@ -305,7 +305,7 @@ main > section:not(#hero)::after {
     animation: arrive 160ms var(--ease-strike);
   }
   #hero .down svg,
-  #gallery li img,
+  #gallery li button,
   #merch li img,
   #footer .mark img {
     transition: transform 260ms var(--ease-strike);
@@ -313,7 +313,7 @@ main > section:not(#hero)::after {
   #hero .down:is(:hover, :focus-visible) svg {
     transform: translateY(4px);
   }
-  #gallery li button:is(:hover, :focus-visible) img {
+  #gallery li button:is(:hover, :focus-visible) {
     transform: scale(1.035);
   }
   #merch li:is(:hover, :focus-within) img,

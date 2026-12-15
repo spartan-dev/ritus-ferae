@@ -49,7 +49,6 @@ export const en: UIStrings = {
     empty: "No videos yet.",
   },
   gallery: {
-    portrait: "Ritus Ferae band member portrait",
     close: "Close",
     previous: "Previous photo",
     next: "Next photo",
