@@ -90,6 +90,7 @@ const t = useTranslations(locale).contact;
         const response = await fetch(form.action, { method: "POST", body });
         if (!response.ok) throw new Error(`Contact form returned HTTP ${response.status}.`);
         form.reset();
+        document.dispatchEvent(new Event("rf-contact-success"));
         status.textContent = form.dataset.success ?? "";
       } catch (cause) {
         status.textContent = form.dataset.failure ?? "";

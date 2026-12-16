@@ -25,7 +25,7 @@ const inquiryUrl = (name: string) => `${whatsappUrl}?text=${encodeURIComponent(`
     <p class="mt-stack text-center text-lg text-fg-muted">{t.empty}</p>
   ) : (
     <ul class="mx-auto mt-10 grid max-w-6xl gap-x-6 gap-y-10">
-      {items.map(({ data }) => (
+      {items.map(({ id, data }) => (
         <li class="flex flex-col">
           <div class="overflow-hidden">
             <Image
@@ -47,6 +47,7 @@ const inquiryUrl = (name: string) => `${whatsappUrl}?text=${encodeURIComponent(`
           )}
           {data.available ? (
             <a
+              data-item={id}
               href={data.buyUrl ?? inquiryUrl(data.name[locale])}
               target="_blank"
               rel="noopener noreferrer"

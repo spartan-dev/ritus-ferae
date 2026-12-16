@@ -38,7 +38,8 @@ export function eventPage(show: Show | undefined, es: boolean): string {
     paid: d.price && d.currency ? `$${d.price} ${d.currency}` : es ? "Entrada de pago" : "Paid admission",
   };
   const schema = JSON.stringify({ ...musicEvent(show, url), url }).replaceAll("<", "\\u003c");
-  const link = (href: string, label: string) => `<a href="${escape(href)}" rel="noreferrer">${escape(label)} ↗</a>`;
+  const link = (href: string, label: string, directions = false) =>
+    `<a${directions ? " data-directions" : ""} href="${escape(href)}" rel="noreferrer">${escape(label)} ↗</a>`;
   const summary = escape(d.description || [show.venue, date, time, show.city].join(" · "));
   return (
     head +
@@ -46,14 +47,14 @@ export function eventPage(show: Show | undefined, es: boolean): string {
  <meta name="description" content="${summary}"><link rel="canonical" href="${url}">
  <link rel="alternate" hreflang="es" href="${address(show, true)}"><link rel="alternate" hreflang="en" href="${address(show, false)}">
  <meta property="og:title" content="${title}"><meta property="og:url" content="${url}"><meta property="og:description" content="${summary}"><meta property="og:image" content="${origin}${show.flyer || "/brand/og-image.jpg"}">
- <script type="application/ld+json">${schema}</script></head>
+ <script type="application/ld+json">${schema}</script><link rel="stylesheet" href="/consent.css"><script type="module" src="/analytics.js"></script></head>
  <body><nav>${back}<img src="/brand/LETRAS.png" alt="Ritus Ferae"><a href="${es ? "/en/shows/" : "/conciertos/"}${show.key}">${es ? "EN" : "ES"}</a></nav>
  <main><article><time datetime="${escape(show.start)}">${date}</time><h1>${title}</h1>
  <strong>${time} · ${es ? "Hora de CDMX" : "Mexico City time"}</strong>
  <p>${escape(show.venue)}<br>${place}</p>
  <section><b>${labels[show.admission]}</b>
  ${show.tickets ? link(show.tickets, es ? "Boletos" : "Tickets") : ""}
- ${d.maps ? link(d.maps, es ? "Cómo llegar" : "Directions") : ""}</section>
+ ${d.maps ? link(d.maps, es ? "Cómo llegar" : "Directions", true) : ""}</section>
  ${d.description ? `<p lang="es">${summary}</p>` : ""}
  ${d.organizer ? `<p>${es ? "Organiza" : "Organized by"} · ${d.website ? link(d.website, d.organizer) : escape(d.organizer)}</p>` : ""}
  ${link("https://wa.me/?text=" + encodeURIComponent(show.name + " " + url), es ? "Compartir en WhatsApp" : "Share on WhatsApp")}
