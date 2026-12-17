@@ -295,6 +295,21 @@ main > section:not(#hero)::after {
   #hero .identity > .actions {
     animation-delay: 840ms;
   }
+  @media (max-width: 760px) {
+    #hero .portrait {
+      animation-duration: 850ms;
+    }
+    #hero h1 {
+      animation-duration: 700ms;
+      animation-delay: 120ms;
+    }
+    #hero .identity > :not(h1) {
+      animation-delay: 360ms;
+    }
+    #hero .identity > .actions {
+      animation-delay: 440ms;
+    }
+  }
   main > section.entered::after {
     animation: branch 260ms var(--ease-strike);
   }

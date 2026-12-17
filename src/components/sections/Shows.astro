@@ -75,8 +75,16 @@ const t = useTranslations(Astro.currentLocale).shows;
     item.querySelector("span")!.textContent = labels[show.admission];
     const img = item.querySelector("img")!;
     if (show.flyer && /^\/api\/shows\/[a-f0-9]{24}\/flyer$/.test(show.flyer)) {
-      img.addEventListener("error", () => img.remove());
-      img.src = show.flyer;
+      const flyer = show.flyer;
+      const thumbnail = `/.netlify/images?url=${encodeURIComponent(flyer)}&fit=cover`;
+      img.decoding = "async";
+      img.onerror = () => {
+        img.onerror = () => img.remove();
+        img.removeAttribute("srcset");
+        img.src = flyer;
+      };
+      img.srcset = `${thumbnail}&w=80&h=108 1x, ${thumbnail}&w=160&h=216 2x`;
+      img.src = flyer;
     } else img.remove();
     return item;
   }

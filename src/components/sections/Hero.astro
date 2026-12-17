@@ -13,14 +13,20 @@ const t = useTranslations(Astro.currentLocale);
       src={band}
       alt=""
       widths={[640, 960, 1440, 1920, 2400]}
-      sizes="(max-width: 760px) 110vw, 80vw"
+      sizes="(max-width: 760px), (max-aspect-ratio: 5/4) 110vw, 80vw"
       loading="eager"
       fetchpriority="high"
     />
   </div>
   <div class="identity">
     <h1 id="hero-title">
-      <Image src={wordmark} alt={t.hero.title} loading="eager" />
+      <Image
+        src={wordmark}
+        alt={t.hero.title}
+        widths={[256, 384, 512, 768, 1024]}
+        sizes="(max-width: 760px), (max-aspect-ratio: 5/4) min(63vw, 37svh), min(31vw, 54vh, 32rem)"
+        loading="eager"
+      />
     </h1>
     <p>{t.hero.tagline}</p>
     <span>{t.hero.city}</span>

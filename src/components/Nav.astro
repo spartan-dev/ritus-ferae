@@ -10,7 +10,7 @@ const links = sectionIds.filter((id) => id !== "hero" && id !== "contact");
 ---
 
 <nav aria-label={t.nav.label}>
-  <a class="home" href="#hero" aria-label={t.nav.hero}>
+  <a class="home" href="#hero" aria-label={`${t.hero.title} · ${t.nav.hero}`}>
     <img src={skull.src} width="56" height="51" alt="" />
     Ritus Ferae
   </a>
